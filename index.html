@@ -257,8 +257,20 @@ $("fDate").value = dateStamp();
   const secure = window.isSecureContext;
   out.push(secure ? "✔ Sichere Verbindung (nötig fürs Mikrofon)" : "✘ Keine sichere Verbindung: Mikrofon funktioniert nicht. Die Seite muss über https oder localhost geöffnet werden.");
   let gpu = false;
-  try { if (navigator.gpu) { const a = await navigator.gpu.requestAdapter(); gpu = !!a; } } catch {}
-  out.push(gpu ? "✔ Grafikbeschleunigung (WebGPU) verfügbar: schnelle Erkennung" : "✘ Keine Grafikbeschleunigung: Erkennung läuft über den Prozessor und ist deutlich langsamer");
+  let gpuHang = false;
+  // requestAdapter() kann bei gestörter Grafik ewig hängen; dann nach 5 s ohne Grafik weitermachen
+  try {
+    if (navigator.gpu) {
+      const a = await Promise.race([
+        navigator.gpu.requestAdapter(),
+        new Promise((r) => setTimeout(() => { gpuHang = true; r(null); }, 5000)),
+      ]);
+      gpu = !!a && !gpuHang;
+    }
+  } catch {}
+  out.push(gpu ? "✔ Grafikbeschleunigung (WebGPU) verfügbar: schnelle Erkennung"
+    : gpuHang ? "✘ Grafikbeschleunigung antwortet nicht: Erkennung läuft über den Prozessor (langsamer). Abhilfe: Edge ganz schließen (alle Fenster) und neu öffnen."
+    : "✘ Keine Grafikbeschleunigung: Erkennung läuft über den Prozessor und ist deutlich langsamer");
   out.push(navigator.mediaDevices?.getUserMedia ? "✔ Mikrofonzugriff möglich" : "✘ Mikrofonzugriff nicht möglich");
   state.workletOk = secure && typeof AudioWorkletNode !== "undefined" && !!window.MediaRecorder;
   out.push(state.workletOk ? "✔ Live-Aufnahme (AudioWorklet) möglich" : "✘ Live-Aufnahme nicht möglich (AudioWorklet oder MediaRecorder fehlt). Nur „Weitere Optionen → Audiodatei laden“ geht.");
