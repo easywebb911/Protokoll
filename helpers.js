@@ -123,7 +123,7 @@ export function buildTranscriptDoc(docxLib, meta, segs) {
   }
 
   return new Document({
-    creator: "Protokoll-Assistent",
+    creator: "Transkript-Assistent",
     title: "Volltranskript (intern)",
     styles: { default: { document: { run: { font: FONT, size: 22 } } } },
     sections: [
