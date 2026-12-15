@@ -211,6 +211,13 @@
   </div>
 </main>
 
+<script>
+// Als Datei geöffnet (file://) blockiert der Browser die Programmteile. Klar sagen statt "Prüfe …" stehen zu lassen.
+if (location.protocol === "file:") {
+  document.getElementById("envStatus").innerHTML = '<div class="bad">✘ Die Seite wurde als Datei geöffnet. So blockiert der Browser die Programmteile, das Tool kann nicht starten.</div>'
+    + '<div>Für die Offline-Nutzung bitte einmal mit Internet https://easywebb911.github.io/Protokoll/ öffnen, ein Modell laden und die Seite in Edge über „…“ → „Apps“ → „Diese Website als App installieren“ speichern. Danach läuft sie auch ohne Internet.</div>';
+}
+</script>
 <script src="./vendor/docx-9.11.0/index.iife.js" onerror="window.__docxFail=true"></script>
 <script type="module">
 import {
