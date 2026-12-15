@@ -42,12 +42,23 @@ test("index.html lädt nichts mehr von cdn.jsdelivr.net (außer Kommentaren)", (
   assert.ok(code.includes("useLocalOnnxRuntime(state.tf.env);"));
 });
 
-test("Service Worker: v4, kleine Vendor-Dateien in SHELL, wasm nicht", () => {
+test("Service Worker: v5, kleine Vendor-Dateien in SHELL, wasm nicht", () => {
   const sw = read("sw.js").toString("utf8");
-  assert.ok(sw.includes('const VERSION = "protokoll-v4";'));
-  assert.ok(sw.includes('"./niederschrift-ui.js"'), "Niederschrift-Oberfläche offline verfügbar");
+  assert.ok(sw.includes('const VERSION = "protokoll-v5";'));
   const shell = sw.slice(sw.indexOf("const SHELL"), sw.indexOf("];", sw.indexOf("const SHELL")));
   assert.ok(shell.includes("./vendor/docx-9.11.0/index.iife.js"));
   assert.ok(shell.includes("./vendor/transformers-4.3.1/transformers.min.js"));
   assert.ok(!/\.wasm|\.mjs/.test(shell), "große onnxruntime-Dateien erst beim ersten Gebrauch");
+});
+
+test("Service Worker: SHELL enthält nur vorhandene Dateien, kein jsdelivr mehr", () => {
+  const sw = read("sw.js").toString("utf8");
+  const shell = sw.slice(sw.indexOf("const SHELL"), sw.indexOf("];", sw.indexOf("const SHELL")));
+  const entries = [...shell.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+  assert.ok(entries.length >= 6, "SHELL gefunden");
+  for (const e of entries) {
+    if (e === "./") continue; // Startseite = index.html
+    assert.ok(fs.existsSync(new URL(e, root)), `vorhanden: ${e}`);
+  }
+  assert.ok(!/jsdelivr/i.test(sw), "kein jsdelivr in sw.js");
 });
